@@ -17,11 +17,15 @@ class AlertAcceptanceTest {
 
         AlertNotifier notifier = new AlertNotifier();
 
+        WeatherMessageParser parser =
+                new WeatherMessageParser();
+
         observer = mock(AlertNotifier.AlertObserver.class);
 
         notifier.addObserver(observer);
 
-        consumer = new WeatherConsumer(engine, notifier);
+        consumer = new WeatherConsumer(
+                engine, notifier, parser);
     }
 
     @Test
@@ -68,6 +72,21 @@ class AlertAcceptanceTest {
     void testMalformedWeatherMessage() {
 
         consumer.receiveWeather("Invalid JSON message");
+
+        verifyNoInteractions(observer);
+    }
+
+    @Test
+    void testIncompleteWeatherMessage() {
+
+        String message = """
+                {
+                    "latitude": 34.10,
+                    "longitude": -117.81
+                }
+                """;
+
+        consumer.receiveWeather(message);
 
         verifyNoInteractions(observer);
     }

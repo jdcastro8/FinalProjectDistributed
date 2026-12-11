@@ -1,8 +1,6 @@
 package org.example.weather;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
-import org.springframework.amqp.rabbit.core.RabbitTemplate;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -10,15 +8,13 @@ import static org.mockito.Mockito.*;
 class WeatherFacadeTest {
 
     @Test
-    void testRetrieveAndPublishWeather() throws Exception {
+    void testRetrieveAndPublishWeather() {
 
         OpenMeteoAdapter adapter =
                 mock(OpenMeteoAdapter.class);
 
-        RabbitTemplate rabbitTemplate =
-                mock(RabbitTemplate.class);
-
-        ObjectMapper mapper = new ObjectMapper();
+        WeatherPublisher publisher =
+                mock(WeatherPublisher.class);
 
         WeatherEvent event = new WeatherEvent.Builder()
                 .latitude(34.10)
@@ -31,8 +27,8 @@ class WeatherFacadeTest {
         when(adapter.fetchWeather(34.10, -117.81))
                 .thenReturn(event);
 
-        WeatherFacade facade = new WeatherFacade(
-                adapter, rabbitTemplate, mapper);
+        WeatherFacade facade =
+                new WeatherFacade(adapter, publisher);
 
         WeatherEvent result =
                 facade.monitorWeather(34.10, -117.81);
@@ -40,10 +36,7 @@ class WeatherFacadeTest {
         assertSame(event, result);
 
         verify(adapter).fetchWeather(34.10, -117.81);
-
-        verify(rabbitTemplate).convertAndSend(
-                RabbitMQConfig.WEATHER_QUEUE,
-                mapper.writeValueAsString(event));
+        verify(publisher).publish(event);
     }
 
     @Test
@@ -52,18 +45,19 @@ class WeatherFacadeTest {
         OpenMeteoAdapter adapter =
                 mock(OpenMeteoAdapter.class);
 
-        RabbitTemplate rabbitTemplate =
-                mock(RabbitTemplate.class);
+        WeatherPublisher publisher =
+                mock(WeatherPublisher.class);
 
         when(adapter.fetchWeather(34.10, -117.81))
-                .thenThrow(new IllegalStateException("API unavailable"));
+                .thenThrow(new IllegalStateException(
+                        "API unavailable"));
 
-        WeatherFacade facade = new WeatherFacade(
-                adapter, rabbitTemplate, new ObjectMapper());
+        WeatherFacade facade =
+                new WeatherFacade(adapter, publisher);
 
         assertThrows(IllegalStateException.class,
                 () -> facade.monitorWeather(34.10, -117.81));
 
-        verifyNoInteractions(rabbitTemplate);
+        verifyNoInteractions(publisher);
     }
 }

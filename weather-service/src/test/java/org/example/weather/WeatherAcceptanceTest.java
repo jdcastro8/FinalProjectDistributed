@@ -25,8 +25,11 @@ class WeatherAcceptanceTest {
         rabbitTemplate = mock(RabbitTemplate.class);
         mapper = new ObjectMapper();
 
-        WeatherFacade facade = new WeatherFacade(
-                adapter, rabbitTemplate, mapper);
+        WeatherPublisher publisher =
+                new WeatherPublisher(rabbitTemplate, mapper);
+
+        WeatherFacade facade =
+                new WeatherFacade(adapter, publisher);
 
         WeatherController controller =
                 new WeatherController(facade);

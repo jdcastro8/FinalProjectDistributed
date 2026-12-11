@@ -39,7 +39,7 @@ the message broker.
 The project uses Java 21, Spring Boot, Maven, RabbitMQ,
 Docker, and JUnit 5.
 
-Both services will run independently and exchange weather
+Both services run independently and exchange weather
 information through asynchronous messaging.
 
 ## Prompt 4: Docker Troubleshooting
@@ -147,3 +147,32 @@ the actual RabbitMQ broker and Open-Meteo public API.
 
 ChatGPT provided testing documentation and instructions
 for establishing a Git baseline before refactoring.
+
+## Prompt 10: Refactoring and Final Testing
+
+The developer requested to continue with Step 14.
+
+ChatGPT identified opportunities to improve separation
+of concerns within WeatherFacade and WeatherConsumer.
+
+A dedicated WeatherPublisher class was introduced to
+handle JSON serialization and RabbitMQ publishing.
+
+A dedicated WeatherMessageParser class was introduced
+to handle incoming JSON parsing and validation.
+
+Existing tests were updated to reflect the refactored
+constructors and responsibilities.
+
+Six additional automated tests were introduced to
+verify publishing, serialization failures, message
+parsing, and incomplete message rejection.
+
+The final implementation contains 13 Java source
+files and 31 automated tests.
+
+All seven original design patterns were preserved.
+
+ChatGPT provided instructions for repeating the
+distributed integration tests and documenting the
+before-and-after refactoring improvements.

@@ -1,7 +1,5 @@
 package org.example.alert;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Component;
 
@@ -12,60 +10,66 @@ public class WeatherConsumer {
 
     private final AlertEngine alertEngine;
     private final AlertNotifier notifier;
-    private final ObjectMapper mapper;
+    private final WeatherMessageParser parser;
 
     public WeatherConsumer(
             AlertEngine alertEngine,
-            AlertNotifier notifier) {
+            AlertNotifier notifier,
+            WeatherMessageParser parser) {
 
         this.alertEngine = alertEngine;
         this.notifier = notifier;
-        this.mapper = new ObjectMapper();
+        this.parser = parser;
     }
 
     @RabbitListener(queues = "weather.events")
     public void receiveWeather(String message) {
 
+        WeatherData weather;
+
         try {
 
-            WeatherData weather =
-                    mapper.readValue(message, WeatherData.class);
+            weather = parser.parse(message);
 
-            System.out.println();
-            System.out.println("==============================");
-            System.out.println("WEATHER EVENT RECEIVED");
-            System.out.println("==============================");
-
-            System.out.println("Latitude: " + weather.latitude());
-            System.out.println("Longitude: " + weather.longitude());
-            System.out.println("Temperature: "
-                    + weather.temperature() + " C");
-            System.out.println("Wind Speed: "
-                    + weather.windSpeed() + " km/h");
-            System.out.println("Weather Code: "
-                    + weather.weatherCode());
-
-            List<String> alerts = alertEngine.evaluate(weather);
-
-            if (alerts.isEmpty()) {
-
-                System.out.println(
-                        "No dangerous weather conditions detected.");
-
-            } else {
-
-                for (String alert : alerts) {
-
-                    notifier.notifyObservers(alert);
-                }
-            }
-
-            System.out.println("==============================");
-
-        } catch (JsonProcessingException e) {
+        } catch (IllegalArgumentException e) {
 
             System.err.println(
                     "Invalid weather message: " + e.getMessage());
+
+            return;
         }
+
+        displayWeather(weather);
+
+        List<String> alerts = alertEngine.evaluate(weather);
+
+        if (alerts.isEmpty()) {
+
+            System.out.println(
+                    "No dangerous weather conditions detected.");
+
+        } else {
+
+            alerts.forEach(notifier::notifyObservers);
+        }
+
+        System.out.println("==============================");
+    }
+
+    private void displayWeather(WeatherData weather) {
+
+        System.out.println();
+        System.out.println("==============================");
+        System.out.println("WEATHER EVENT RECEIVED");
+        System.out.println("==============================");
+
+        System.out.println("Latitude: " + weather.latitude());
+        System.out.println("Longitude: " + weather.longitude());
+        System.out.println("Temperature: "
+                + weather.temperature() + " C");
+        System.out.println("Wind Speed: "
+                + weather.windSpeed() + " km/h");
+        System.out.println("Weather Code: "
+                + weather.weatherCode());
     }
 }
