@@ -39,7 +39,7 @@ the message broker.
 The project uses Java 21, Spring Boot, Maven, RabbitMQ,
 Docker, and JUnit 5.
 
-Both services run independently and exchange weather
+Both services will run independently and exchange weather
 information through asynchronous messaging.
 
 ## Prompt 4: Docker Troubleshooting
@@ -176,3 +176,61 @@ All seven original design patterns were preserved.
 ChatGPT provided instructions for repeating the
 distributed integration tests and documenting the
 before-and-after refactoring improvements.
+
+## Prompt 11: UML Diagrams and Final Documentation
+
+The developer requested to continue with Step 15.
+
+ChatGPT provided three PlantUML diagrams representing
+the system architecture, class relationships, and
+request and message sequence.
+
+The class diagram identifies all seven design patterns.
+
+The architecture diagram identifies the independent
+service boundaries, external API, and RabbitMQ broker.
+
+The sequence diagram explains synchronous HTTP
+communication and asynchronous message processing.
+
+ChatGPT also provided the final README containing
+functional requirements, nonfunctional requirements,
+use cases, architecture, design pattern justifications,
+setup instructions, testing, and refactoring information.
+
+The documentation identifies the limitations of the
+application and explains the decisions made to keep
+the distributed implementation compact.
+
+## Prompt 12: PlantUML Troubleshooting
+
+The developer encountered a PlantUML syntax error
+when rendering the class diagram.
+
+The error occurred because the diagram included a
+RabbitMQ queue alongside UML class elements.
+
+ChatGPT corrected the diagram by enabling the
+allowmixing directive.
+
+The sequence diagram was also improved to represent
+the independent execution of HTTP responses and
+asynchronous message processing.
+
+## Final Development Summary
+
+AI assistance was used throughout the development process.
+
+The developer implemented the supplied source files in
+IntelliJ IDEA, configured the development environment,
+executed tests, verified application behavior, and
+maintained the GitHub repository.
+
+The final application contains two independent Java
+services, seven design patterns, a public API integration,
+a REST endpoint, RabbitMQ messaging, 31 automated tests,
+and three architectural and UML diagrams.
+
+This document summarizes the AI-assisted development
+requests and responses rather than reproducing the
+complete conversation verbatim.

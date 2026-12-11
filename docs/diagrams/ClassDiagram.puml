@@ -1,0 +1,159 @@
+@startuml
+allowmixing
+
+title Weather Monitoring and Alert System - Class Diagram
+
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide empty members
+
+package "Weather Service" {
+
+    class WeatherApplication
+
+    class WeatherController {
+        +getWeather(latitude, longitude): WeatherEvent
+    }
+
+    class WeatherFacade <<Facade>> {
+        +monitorWeather(latitude, longitude): WeatherEvent
+    }
+
+    class OpenMeteoAdapter <<Adapter>> {
+        +fetchWeather(latitude, longitude): WeatherEvent
+        +adapt(response, latitude, longitude): WeatherEvent
+    }
+
+    class WeatherEvent {
+        -latitude: double
+        -longitude: double
+        -temperature: double
+        -windSpeed: double
+        -weatherCode: int
+    }
+
+    class "WeatherEvent.Builder" as Builder <<Builder>> {
+        +latitude(value): Builder
+        +longitude(value): Builder
+        +temperature(value): Builder
+        +windSpeed(value): Builder
+        +weatherCode(value): Builder
+        +build(): WeatherEvent
+    }
+
+    class WeatherPublisher {
+        +publish(event): void
+    }
+
+    class RabbitMQConfig {
+        +weatherQueue(): Queue
+    }
+
+    WeatherController --> WeatherFacade
+    WeatherFacade --> OpenMeteoAdapter
+    WeatherFacade --> WeatherPublisher
+    OpenMeteoAdapter ..> Builder
+    WeatherEvent +-- Builder
+    Builder ..> WeatherEvent : builds
+    WeatherPublisher ..> WeatherEvent
+    WeatherPublisher ..> RabbitMQConfig
+}
+
+package "Alert Service" {
+
+    class AlertApplication
+
+    class WeatherConsumer {
+        +receiveWeather(message): void
+        -displayWeather(weather): void
+    }
+
+    class WeatherMessageParser {
+        +parse(message): WeatherData
+        -validate(weather): void
+    }
+
+    class WeatherData <<record>> {
+        latitude: double
+        longitude: double
+        temperature: double
+        windSpeed: double
+        weatherCode: int
+    }
+
+    class AlertEngine {
+        +evaluate(weather): List<String>
+    }
+
+    interface AlertStrategy <<Strategy>> {
+        +matches(weather): boolean
+        +getMessage(): String
+    }
+
+    class HeatStrategy
+    class ColdStrategy
+    class WindStrategy
+    class StormStrategy
+
+    abstract class AlertHandler <<Template Method>> {
+        -next: AlertHandler
+        +setNext(next): AlertHandler
+        +handle(weather, alerts): void
+        #shouldAlert(weather): boolean
+        #createMessage(): String
+    }
+
+    class StrategyHandler <<Chain of Responsibility>> {
+        -strategy: AlertStrategy
+    }
+
+    class AlertNotifier <<Observer Subject>> {
+        +addObserver(observer): void
+        +removeObserver(observer): void
+        +notifyObservers(message): void
+    }
+
+    interface AlertObserver <<Observer>> {
+        +update(message): void
+    }
+
+    class ConsoleObserver {
+        +update(message): void
+    }
+
+    WeatherConsumer --> WeatherMessageParser
+    WeatherConsumer --> AlertEngine
+    WeatherConsumer --> AlertNotifier
+
+    WeatherMessageParser ..> WeatherData
+    AlertEngine --> AlertHandler
+
+    AlertHandler --> AlertHandler : next
+    AlertHandler <|-- StrategyHandler
+    StrategyHandler --> AlertStrategy
+
+    AlertStrategy <|.. HeatStrategy
+    AlertStrategy <|.. ColdStrategy
+    AlertStrategy <|.. WindStrategy
+    AlertStrategy <|.. StormStrategy
+
+    AlertNotifier o-- "0..*" AlertObserver
+    AlertObserver <|.. ConsoleObserver
+}
+
+queue "RabbitMQ\nweather.events" as Broker
+
+WeatherPublisher ..> Broker : publishes JSON
+Broker ..> WeatherConsumer : delivers JSON
+
+note bottom of AlertEngine
+    Strategies and handlers are
+    nested types within AlertEngine.
+end note
+
+note bottom of AlertNotifier
+    AlertObserver and ConsoleObserver
+    are nested types within AlertNotifier.
+end note
+
+@enduml

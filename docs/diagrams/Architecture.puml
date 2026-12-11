@@ -1,0 +1,42 @@
+@startuml
+title Weather Monitoring and Alert System - Architecture
+
+skinparam componentStyle rectangle
+skinparam shadowing false
+
+actor User
+
+rectangle "Weather Service\nSpring Boot - Port 8080" {
+    component WeatherController
+    component WeatherFacade
+    component OpenMeteoAdapter
+    component WeatherPublisher
+}
+
+cloud "Open-Meteo\nPublic Weather API" as API
+
+queue "RabbitMQ\nweather.events" as RabbitMQ
+
+rectangle "Alert Service\nSpring Boot - Non-Web" {
+    component WeatherConsumer
+    component WeatherMessageParser
+    component AlertEngine
+    component AlertNotifier
+}
+
+rectangle "Console Output" as Console
+
+User --> WeatherController : HTTP GET
+WeatherController --> WeatherFacade
+WeatherFacade --> OpenMeteoAdapter
+OpenMeteoAdapter --> API : HTTPS
+WeatherFacade --> WeatherPublisher
+WeatherPublisher --> RabbitMQ : JSON event
+
+RabbitMQ --> WeatherConsumer : Consume message
+WeatherConsumer --> WeatherMessageParser
+WeatherConsumer --> AlertEngine
+WeatherConsumer --> AlertNotifier
+AlertNotifier --> Console : Display alerts
+
+@enduml

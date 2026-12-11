@@ -1,0 +1,97 @@
+@startuml
+title Weather Monitoring and Alert System - Sequence Diagram
+
+skinparam shadowing false
+
+actor User
+participant WeatherController as Controller
+participant WeatherFacade as Facade
+participant OpenMeteoAdapter as Adapter
+participant "Open-Meteo API" as API
+participant "WeatherEvent.Builder" as Builder
+participant WeatherPublisher as Publisher
+queue RabbitMQ as Broker
+participant WeatherConsumer as Consumer
+participant WeatherMessageParser as Parser
+participant AlertEngine as Engine
+participant AlertNotifier as Notifier
+participant ConsoleObserver as Observer
+
+User -> Controller : GET /api/weather
+Controller -> Controller : Validate coordinates
+
+alt Invalid coordinates
+
+    Controller --> User : HTTP 400 Bad Request
+
+else Valid coordinates
+
+    Controller -> Facade : monitorWeather(latitude, longitude)
+    Facade -> Adapter : fetchWeather(latitude, longitude)
+
+    Adapter -> API : Request current weather
+    API --> Adapter : Weather JSON
+
+    Adapter -> Builder : Set weather fields
+    Adapter -> Builder : build()
+    Builder --> Adapter : WeatherEvent
+
+    Adapter --> Facade : WeatherEvent
+
+    Facade -> Publisher : publish(event)
+    Publisher -> Publisher : Serialize event to JSON
+    Publisher ->> Broker : Publish JSON message
+
+    par HTTP response
+
+        Publisher --> Facade : Return
+        Facade --> Controller : WeatherEvent
+        Controller --> User : HTTP 200 + Weather JSON
+
+    else Asynchronous message processing
+
+        Broker ->> Consumer : Deliver weather message
+        Consumer -> Parser : parse(message)
+
+        alt Invalid message
+
+            Parser --> Consumer : Validation exception
+            Consumer -> Consumer : Log invalid message
+
+        else Valid message
+
+            Parser --> Consumer : WeatherData
+
+            Consumer -> Engine : evaluate(weather)
+
+            loop Each handler in the chain
+
+                Engine -> Engine : Evaluate alert strategy
+
+            end
+
+            Engine --> Consumer : List of alerts
+
+            alt No alerts
+
+                Consumer -> Consumer : Display normal conditions
+
+            else Alerts detected
+
+                loop Each generated alert
+
+                    Consumer -> Notifier : notifyObservers(alert)
+                    Notifier -> Observer : update(alert)
+                    Observer -> Observer : Print alert
+
+                end
+
+            end
+
+        end
+
+    end
+
+end
+
+@enduml
