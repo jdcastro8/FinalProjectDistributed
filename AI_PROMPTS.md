@@ -95,3 +95,32 @@ needs to be modified.
 
 This approach reduces confusion and helps maintain
 consistency throughout the development process.
+
+## Prompt 8: Alert Service Implementation
+
+The developer requested to continue with Step 12.
+
+ChatGPT provided the Alert Service implementation using
+five Java source files and two unit test classes.
+
+The remaining four design patterns were implemented:
+Strategy, Chain of Responsibility, Template Method,
+and Observer.
+
+Nested classes were used to reduce the number of
+separate Java files while maintaining identifiable
+design pattern implementations.
+
+The Alert Service consumes JSON messages from RabbitMQ
+and evaluates weather conditions using configurable
+code-level alert strategies.
+
+Twelve additional unit tests were provided to verify
+alert conditions, multiple alerts, threshold boundaries,
+and observer notification behavior.
+
+A simulated extreme weather event was provided to test
+multiple alerts through the actual RabbitMQ message broker.
+
+The weather thresholds are simplified demonstration
+criteria rather than official emergency warning standards.
