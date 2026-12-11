@@ -112,8 +112,8 @@ separate Java files while maintaining identifiable
 design pattern implementations.
 
 The Alert Service consumes JSON messages from RabbitMQ
-and evaluates weather conditions using configurable
-code-level alert strategies.
+and evaluates weather conditions using code-level
+alert strategies.
 
 Twelve additional unit tests were provided to verify
 alert conditions, multiple alerts, threshold boundaries,
@@ -124,3 +124,26 @@ multiple alerts through the actual RabbitMQ message broker.
 
 The weather thresholds are simplified demonstration
 criteria rather than official emergency warning standards.
+
+## Prompt 9: Integration and Acceptance Testing
+
+The developer requested to continue with Step 13.
+
+ChatGPT provided two additional test classes containing
+six automated service-level acceptance tests.
+
+Spring MockMvc was used to verify REST API behavior
+without starting an actual web server.
+
+The Alert Service acceptance tests verified incoming
+JSON message processing and observer notifications.
+
+The automated test suite contains 25 tests before
+refactoring, consisting of 19 unit tests and
+6 acceptance tests.
+
+Manual integration testing was also performed using
+the actual RabbitMQ broker and Open-Meteo public API.
+
+ChatGPT provided testing documentation and instructions
+for establishing a Git baseline before refactoring.
